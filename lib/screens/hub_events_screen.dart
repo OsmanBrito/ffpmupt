@@ -8,13 +8,12 @@ import 'package:url_launcher/url_launcher.dart';
 /// Upcoming public events from the Federation Youth Hub. Read only: details,
 /// registration and payment stay in the Hub.
 class HubEventsScreen extends StatefulWidget {
-  const HubEventsScreen({super.key, this.repository, this.open, this.now});
+  const HubEventsScreen({super.key, this.repository, this.open});
 
   final HubEventsRepository? repository;
 
   /// Opens the event page; replaced in tests.
   final Future<bool> Function(Uri uri)? open;
-  final DateTime Function()? now;
 
   @override
   State<HubEventsScreen> createState() => _HubEventsScreenState();
@@ -23,10 +22,14 @@ class HubEventsScreen extends StatefulWidget {
 class _HubEventsScreenState extends State<HubEventsScreen> {
   late final HubEventsRepository _repository =
       widget.repository ?? HubEventsRepository();
-  late Future<List<HubEvent>> _events = _repository.load();
+  late Future<List<HubEvent>> _events = _load();
+
+  /// The error is shown by the FutureBuilder, which may start listening only
+  /// on the next frame; until then it must not count as unhandled.
+  Future<List<HubEvent>> _load() => _repository.load()..ignore();
 
   void _retry() => setState(() {
-    _events = _repository.load();
+    _events = _load();
   });
 
   Future<void> _openEvent(HubEvent event, HubEventsStrings strings) async {
@@ -83,7 +86,6 @@ class _HubEventsScreenState extends State<HubEventsScreen> {
                   );
                 }
                 final events = snapshot.data!;
-                final now = (widget.now ?? DateTime.now)();
                 return ListView(
                   padding: const EdgeInsets.all(20),
                   children: [
@@ -102,12 +104,12 @@ class _HubEventsScreenState extends State<HubEventsScreen> {
                           title: Text(event.title),
                           subtitle: Text(
                             [
-                              _when(event, language, strings, now),
+                              _when(event, language),
                               [
                                 event.venue,
                                 event.countryName,
                               ].where((part) => part.isNotEmpty).join(' · '),
-                              if (event.repeats) strings.weekly,
+                              if (event.repeats) strings.severalSessions,
                             ].join('\n'),
                           ),
                           trailing: const Icon(Icons.open_in_new),
@@ -125,13 +127,10 @@ class _HubEventsScreenState extends State<HubEventsScreen> {
   }
 }
 
-/// The date and the start time on the event's own clock, naming its city.
-String _when(
-  HubEvent event,
-  AppLanguage language,
-  HubEventsStrings strings,
-  DateTime now,
-) {
+/// The date (a range for longer events and series) and the start time on the
+/// event's own clock, naming its city. No "next session": the Hub sends days,
+/// and this device's clock may be on another day than the event's.
+String _when(HubEvent event, AppLanguage language) {
   String date(String day) {
     final [year, month, dayOfMonth] = day.split('-');
     return switch (language) {
@@ -141,13 +140,9 @@ String _when(
     };
   }
 
+  final first = event.repeats ? event.sessionDays.first : event.firstDay;
+  final last = event.repeats ? event.sessionDays.last : event.lastDay;
+  final days = first == last ? date(first) : '${date(first)} – ${date(last)}';
   final city = event.timezone.split('/').last.replaceAll('_', ' ');
-  final time = '${event.localStart} ($city)';
-  if (event.repeats) {
-    return '${strings.nextSession}: ${date(event.nextDay(now))}, $time';
-  }
-  final days = event.firstDay == event.lastDay
-      ? date(event.firstDay)
-      : '${date(event.firstDay)} – ${date(event.lastDay)}';
-  return '$days, $time';
+  return '$days, ${event.localStart} ($city)';
 }

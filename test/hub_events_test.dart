@@ -51,11 +51,7 @@ Future<void> _show(
     AppLanguageScope(
       controller: language,
       child: MaterialApp(
-        home: HubEventsScreen(
-          repository: repository,
-          open: open,
-          now: () => DateTime(2027, 2, 5),
-        ),
+        home: HubEventsScreen(repository: repository, open: open),
       ),
     ),
   );
@@ -88,6 +84,20 @@ void main() {
       _config.eventUri('a1').toString(),
       'https://hub.example.test/#/events/a1',
     );
+    for (final address in [
+      'https://hub.example.test/',
+      'https://hub.example.test/#',
+      'https://hub.example.test/#/',
+    ]) {
+      expect(
+        HubEventsConfig(
+          apiUrl: _config.apiUrl,
+          appUrl: address,
+        ).eventUri('a1').toString(),
+        'https://hub.example.test/#/events/a1',
+        reason: address,
+      );
+    }
   });
 
   test(
@@ -117,6 +127,15 @@ void main() {
       _repository((_) async => _json({'items': []})).load(),
       throwsFormatException,
     );
+    // Every item unreadable: the answer changed, it is not "no events".
+    expect(
+      _repository(
+        (_) async => _json([
+          {'id': 'a1', 'name': 'renamed fields'},
+        ]),
+      ).load(),
+      throwsFormatException,
+    );
   });
 
   testWidgets('shows the events and opens one in the Hub', (tester) async {
@@ -144,7 +163,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.textContaining('Next session: 09/02/2027, 20:00 (Lisbon)'),
+      find.textContaining('02/02/2027 – 16/02/2027, 20:00 (Lisbon)'),
       findsOneWidget,
     );
     await tester.tap(find.text('Weekly course'));
@@ -163,9 +182,14 @@ void main() {
       tester,
       _repository((_) async {
         calls++;
+        // Offline: the second request fails at once, before the next frame.
+        if (calls == 2) throw http.ClientException('offline');
         return calls == 1 ? http.Response('no', 500) : _json([_event()]);
       }),
     );
+    expect(find.text('The events could not be loaded.'), findsOneWidget);
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
     expect(find.text('The events could not be loaded.'), findsOneWidget);
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();

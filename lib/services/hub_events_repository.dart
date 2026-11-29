@@ -31,7 +31,9 @@ class HubEventsConfig {
   }
 
   String get _apiBase => apiUrl.replaceFirst(RegExp(r'/+$'), '');
-  String get _appBase => appUrl.replaceFirst(RegExp(r'/+$'), '');
+
+  /// Also accepts the "https://site/#" form the Hub itself uses.
+  String get _appBase => appUrl.replaceFirst(RegExp(r'[/#]+$'), '');
 
   /// The Hub's public list of upcoming events. No sign-in, no personal data.
   Uri get listUri => Uri.parse('$_apiBase/api/v1/public/events/discovery');
@@ -69,16 +71,6 @@ class HubEvent {
   final List<String> sessionDays;
 
   bool get repeats => sessionDays.isNotEmpty;
-
-  /// The day of the next session of a repeating event, else the first day.
-  String nextDay(DateTime now) {
-    if (!repeats) return firstDay;
-    final today = now.toIso8601String().substring(0, 10);
-    return sessionDays.firstWhere(
-      (day) => day.compareTo(today) >= 0,
-      orElse: () => sessionDays.last,
-    );
-  }
 
   static final _day = RegExp(r'^\d{4}-\d{2}-\d{2}$');
 
@@ -152,10 +144,15 @@ class HubEventsRepository {
     if (decoded is! List) {
       throw const FormatException('Unexpected Youth Hub answer');
     }
-    return decoded
+    final events = decoded
         .whereType<Map>()
         .map((item) => HubEvent.fromMap(Map<String, Object?>.from(item)))
         .nonNulls
         .toList(growable: false);
+    // One odd item is skipped; none readable means the answer changed shape.
+    if (events.isEmpty && decoded.isNotEmpty) {
+      throw const FormatException('No readable Youth Hub events');
+    }
+    return events;
   }
 }

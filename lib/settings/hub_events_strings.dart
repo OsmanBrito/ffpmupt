@@ -11,8 +11,7 @@ class HubEventsStrings {
     required this.error,
     required this.retry,
     required this.openFailed,
-    required this.nextSession,
-    required this.weekly,
+    required this.severalSessions,
   });
 
   final String title;
@@ -22,8 +21,7 @@ class HubEventsStrings {
   final String error;
   final String retry;
   final String openFailed;
-  final String nextSession;
-  final String weekly;
+  final String severalSessions;
 
   static HubEventsStrings of(AppLanguage language) => switch (language) {
     AppLanguage.portuguese => _portuguese,
@@ -45,8 +43,7 @@ class HubEventsStrings {
     error: 'Não foi possível carregar os eventos.',
     retry: 'Tentar novamente',
     openFailed: 'Não foi possível abrir a página do evento.',
-    nextSession: 'Próxima sessão',
-    weekly: 'Várias sessões',
+    severalSessions: 'Várias sessões',
   );
 
   static const _brazilian = HubEventsStrings(
@@ -58,8 +55,7 @@ class HubEventsStrings {
     error: 'Não foi possível carregar os eventos.',
     retry: 'Tentar novamente',
     openFailed: 'Não foi possível abrir a página do evento.',
-    nextSession: 'Próxima sessão',
-    weekly: 'Várias sessões',
+    severalSessions: 'Várias sessões',
   );
 
   static const _english = HubEventsStrings(
@@ -71,8 +67,7 @@ class HubEventsStrings {
     error: 'The events could not be loaded.',
     retry: 'Try again',
     openFailed: 'The event page could not be opened.',
-    nextSession: 'Next session',
-    weekly: 'Several sessions',
+    severalSessions: 'Several sessions',
   );
 
   static const _spanish = HubEventsStrings(
@@ -84,8 +79,7 @@ class HubEventsStrings {
     error: 'No se pudieron cargar los eventos.',
     retry: 'Reintentar',
     openFailed: 'No se pudo abrir la página del evento.',
-    nextSession: 'Próxima sesión',
-    weekly: 'Varias sesiones',
+    severalSessions: 'Varias sesiones',
   );
 
   static const _german = HubEventsStrings(
@@ -97,8 +91,7 @@ class HubEventsStrings {
     error: 'Die Veranstaltungen konnten nicht geladen werden.',
     retry: 'Erneut versuchen',
     openFailed: 'Die Veranstaltungsseite konnte nicht geöffnet werden.',
-    nextSession: 'Nächste Sitzung',
-    weekly: 'Mehrere Sitzungen',
+    severalSessions: 'Mehrere Sitzungen',
   );
 
   static const _italian = HubEventsStrings(
@@ -110,8 +103,7 @@ class HubEventsStrings {
     error: 'Impossibile caricare gli eventi.',
     retry: 'Riprova',
     openFailed: 'Impossibile aprire la pagina dell’evento.',
-    nextSession: 'Prossima sessione',
-    weekly: 'Più sessioni',
+    severalSessions: 'Più sessioni',
   );
 
   static const _french = HubEventsStrings(
@@ -123,8 +115,7 @@ class HubEventsStrings {
     error: 'Impossible de charger les événements.',
     retry: 'Réessayer',
     openFailed: 'Impossible d’ouvrir la page de l’événement.',
-    nextSession: 'Prochaine séance',
-    weekly: 'Plusieurs séances',
+    severalSessions: 'Plusieurs séances',
   );
 
   static const _korean = HubEventsStrings(
@@ -135,7 +126,6 @@ class HubEventsStrings {
     error: '행사를 불러올 수 없습니다.',
     retry: '다시 시도',
     openFailed: '행사 페이지를 열 수 없습니다.',
-    nextSession: '다음 모임',
-    weekly: '여러 차례 진행',
+    severalSessions: '여러 차례 진행',
   );
 }
