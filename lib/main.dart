@@ -11,6 +11,9 @@ import 'package:ffpmupt/screens/community_notices_screen.dart';
 import 'package:ffpmupt/screens/access_request_screen.dart';
 import 'package:ffpmupt/screens/family_promise_screen.dart';
 import 'package:ffpmupt/screens/holy_grounds_screen.dart';
+import 'package:ffpmupt/screens/hub_events_screen.dart';
+import 'package:ffpmupt/services/hub_events_repository.dart';
+import 'package:ffpmupt/settings/hub_events_strings.dart';
 import 'package:ffpmupt/screens/list_of_songs_screen.dart';
 import 'package:ffpmupt/screens/motto_screen.dart';
 import 'package:ffpmupt/screens/offering_screen.dart';
@@ -356,6 +359,22 @@ class Home extends StatelessWidget {
                           ),
                         ),
                       ),
+                      if (HubEventsConfig.fromEnvironment.isConfigured)
+                        _HomeActionCard(
+                          icon: Icons.event_outlined,
+                          title: HubEventsStrings.of(
+                            AppLanguageScope.watch(context).language,
+                          ).title,
+                          subtitle: HubEventsStrings.of(
+                            AppLanguageScope.watch(context).language,
+                          ).subtitle,
+                          color: const Color(0xff2f577d),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => const HubEventsScreen(),
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ],
